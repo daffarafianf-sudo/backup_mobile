@@ -1,0 +1,107 @@
+{
+ "configVersion": 2,
+ "packages": [
+  {
+   "name": "flutter",
+   "rootUri": "file:///tmp/fl/packages/flutter",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "collection",
+   "rootUri": "file:///tmp/pk/core/pkgs/collection",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "characters",
+   "rootUri": "file:///tmp/pk/core/pkgs/characters",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "meta",
+   "rootUri": "file:///tmp/pk/sdk/pkg/meta",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "vector_math",
+   "rootUri": "file:///tmp/pk/vm",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "material_color_utilities",
+   "rootUri": "file:///tmp/pk/mcu/dart",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "google_fonts",
+   "rootUri": "file:///tmp/stubs/google_fonts",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "fluttertoast",
+   "rootUri": "file:///tmp/stubs/fluttertoast",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "http",
+   "rootUri": "file:///tmp/stubs/http",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "shared_preferences",
+   "rootUri": "file:///tmp/stubs/shared_preferences",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "intl",
+   "rootUri": "file:///tmp/stubs/intl",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "image_picker",
+   "rootUri": "file:///tmp/stubs/image_picker",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "webview_flutter",
+   "rootUri": "file:///tmp/stubs/webview_flutter",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "url_launcher",
+   "rootUri": "file:///tmp/stubs/url_launcher",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "pdf",
+   "rootUri": "file:///tmp/stubs/pdf",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "printing",
+   "rootUri": "file:///tmp/stubs/printing",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  },
+  {
+   "name": "mobile",
+   "rootUri": "../",
+   "packageUri": "lib/",
+   "languageVersion": "3.4"
+  }
+ ]
+}
