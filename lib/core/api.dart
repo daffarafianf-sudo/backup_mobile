@@ -212,7 +212,17 @@ class Api {
       req.headers.addAll(_headers(json: false));
       req.fields.addAll(fields);
       if (fileField != null && filePath != null) {
-        req.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+        if (kIsWeb) {
+          // Di Web, XFile.path berupa alamat blob: (bukan file di disk), jadi
+          // fromPath tidak bisa dipakai. Ambil isinya lewat HTTP lalu kirim sebagai byte.
+          final isi = await http.get(Uri.parse(filePath));
+          final tipe = isi.headers['content-type'] ?? '';
+          final ext = tipe.contains('png') ? 'png' : (tipe.contains('webp') ? 'webp' : 'jpg');
+          req.files.add(http.MultipartFile.fromBytes(fileField, isi.bodyBytes,
+              filename: 'unggahan.$ext'));
+        } else {
+          req.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+        }
       }
       final sr = await req.send().timeout(const Duration(seconds: 60));
       final r = await http.Response.fromStream(sr);

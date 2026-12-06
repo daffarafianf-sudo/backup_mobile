@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -11,6 +10,7 @@ import '../../core/ui.dart';
 import 'pembeli_frame.dart';
 import 'pembeli_ui.dart';
 import 'pesanan_page.dart';
+import '../../core/aset.dart';
 
 /// "AKUN": Data Diri + Ganti Password, dan kartu ringkas dengan tautan pesanan & keluar.
 class AkunPage extends StatefulWidget {
@@ -101,14 +101,14 @@ class _AkunPageState extends State<AkunPage> {
     // Foto diperiksa lebih dulu agar tidak ada perubahan setengah jalan
     final f = _foto;
     if (f != null) {
-      final nama = f.path.toLowerCase();
+      final nama = f.name.toLowerCase();
       final okEkstensi = nama.endsWith('.jpg') ||
           nama.endsWith('.jpeg') ||
           nama.endsWith('.png') ||
           nama.endsWith('.webp');
       int ukuran = 0;
       try {
-        ukuran = await File(f.path).length();
+        ukuran = await f.length();
       } catch (_) {}
       if (!okEkstensi) {
         setState(() => _err = {'foto': 'Format foto harus jpg, jpeg, png, atau webp.'});
@@ -248,7 +248,7 @@ class _AkunPageState extends State<AkunPage> {
                 final logo = Image.asset('assets/logo.png', fit: BoxFit.cover);
                 return url.isEmpty
                     ? logo
-                    : Image.network(url,
+                    : Image.network(Aset.url(url), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                         fit: BoxFit.cover, errorBuilder: (c, e, s) => logo);
               },
             ),
@@ -300,7 +300,7 @@ class _AkunPageState extends State<AkunPage> {
                 child: Text(
                     _foto == null
                         ? 'Tidak ada file dipilih'
-                        : _foto!.path.split(RegExp(r'[\\/]')).last,
+                        : _foto!.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: W.t(12)),

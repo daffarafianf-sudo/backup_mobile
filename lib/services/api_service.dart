@@ -56,13 +56,13 @@ class ApiService {
     return u;
   }
 
-  static String get urlBawaan {
-    if (_envUrl.isNotEmpty) return _envUrl;
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api';
-    }
-    return 'http://127.0.0.1:8000/api';
-  }
+  // Satu ekspresi (tanpa jalur "lewat tanpa return") agar tidak bisa memicu
+  // error "A non-null value must be returned" di compiler mana pun.
+  static String get urlBawaan => _envUrl.isNotEmpty
+      ? _envUrl
+      : ((!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+          ? 'http://10.0.2.2:8000/api'
+          : 'http://127.0.0.1:8000/api');
 
   static Map<String, String> _auth(String token) => {
         'Authorization': 'Bearer $token',

@@ -6,6 +6,7 @@ import '../../theme/pal.dart';
 import '../../widgets/common.dart';
 import '../shared/midtrans_screen.dart';
 import 'k_struk_page.dart';
+import '../../core/aset.dart';
 
 /// Detail pesanan untuk karyawan: verifikasi/tolak bukti, selesai, bayar Midtrans, struk.
 class KPesananDetailPage extends StatelessWidget {
@@ -173,7 +174,7 @@ class _BodyState extends State<_Body> {
                     onTap: () => showDialog<void>(
                       context: context,
                       builder: (c) => Dialog(
-                        child: InteractiveViewer(child: Image.network(str(bayar['bukti_url']))),
+                        child: InteractiveViewer(child: Image.network(Aset.url(str(bayar['bukti_url'])), webHtmlElementStrategy: WebHtmlElementStrategy.fallback)),
                       ),
                     ),
                     child: NetImg(str(bayar['bukti_url']), height: 220, width: double.infinity),

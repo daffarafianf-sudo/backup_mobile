@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -7,6 +9,7 @@ import '../../core/ui.dart';
 import '../shared/midtrans_screen.dart';
 import 'pembeli_frame.dart';
 import 'pembeli_ui.dart';
+import '../../core/aset.dart';
 
 // ═════════════════════════ Daftar pesanan ═════════════════════════
 
@@ -204,7 +207,7 @@ class PesananDetailPage extends StatefulWidget {
   State<PesananDetailPage> createState() => _PesananDetailPageState();
 }
 
-class _PesananDetailPageState extends State<PesananDetailPage> {
+class _PesananDetailPageState extends State<PesananDetailPage> with WidgetsBindingObserver {
   Map<String, dynamic>? _p;
   bool _loading = true;
   bool _sibuk = false;
@@ -214,13 +217,52 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
   String _errBukti = '';
   XFile? _bukti;
 
+  // Pemantauan status Midtrans (VA/QRIS/e-wallet dibayar di luar aplikasi)
+  Timer? _pantauan;
+  bool _membayar = false; // layar Midtrans sedang terbuka → jangan ganggu
+  int _putaran = 0;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _pantauan = Timer.periodic(const Duration(seconds: 8), (_) => _pantau());
     _muat(sinkron: true);
   }
 
-  Future<void> _muat({bool sinkron = false}) async {
+  @override
+  void dispose() {
+    _pantauan?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Selama pesanan menunggu pembayaran Midtrans, cocokkan statusnya ke server
+  /// secara berkala (berhenti sendiri setelah ± 20 menit).
+  void _pantau() {
+    final p = _p;
+    if (!mounted || _membayar || _sibuk || p == null || !_menungguMidtrans(p)) {
+      _putaran = 0;
+      return;
+    }
+    if (++_putaran > 150) return;
+    _muat(sinkron: true, senyap: true);
+  }
+
+  /// Kembali dari aplikasi e-wallet / m-banking → cek status segera.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final p = _p;
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        !_membayar &&
+        p != null &&
+        _menungguMidtrans(p)) {
+      _muat(sinkron: true, senyap: true);
+    }
+  }
+
+  Future<void> _muat({bool sinkron = false, bool senyap = false}) async {
     try {
       var r = await Api.get('/pembeli/pesanan/${widget.id}');
       var p = mapOf(r['pesanan']);
@@ -246,7 +288,7 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
         _bayar();
       }
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || senyap) return; // pemantauan latar belakang tidak boleh mengganti halaman dengan error
       setState(() {
         _loading = false;
         _error = '$e';
@@ -259,11 +301,18 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
       str(mapOf(p['pembayaran'])['metode']) == 'midtrans';
 
   Future<void> _bayar() async {
-    setState(() => _pesanMid = 'Menyiapkan pembayaran…');
+    setState(() {
+      _pesanMid = 'Menyiapkan pembayaran…';
+      _membayar = true;
+    });
     await bayarMidtrans(context, widget.id);
     if (!mounted) return;
-    setState(() => _pesanMid = '');
-    await _muat();
+    setState(() {
+      _pesanMid = '';
+      _membayar = false;
+    });
+    // Sinkron lagi: tombol Back dari layar Midtrans tidak lewat "Selesai"
+    await _muat(sinkron: true);
   }
 
   Future<void> _cekStatus() async {
@@ -639,7 +688,7 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
                         child: Center(
                           child: SizedBox(
                             width: 200,
-                            child: Image.network(str(info['qris_url']),
+                            child: Image.network(Aset.url(str(info['qris_url'])), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                                 errorBuilder: (c, e, s) => const SizedBox()),
                           ),
                         ),
@@ -675,7 +724,7 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
                 borderRadius: BorderRadius.circular(12),
                 child: SizedBox(
                   width: 160,
-                  child: Image.network(bukti,
+                  child: Image.network(Aset.url(bukti), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                       errorBuilder: (c, e, s) => const SizedBox(height: 60)),
                 ),
               ),
@@ -721,7 +770,7 @@ class _PesananDetailPageState extends State<PesananDetailPage> {
               child: Text(
                   _bukti == null
                       ? 'Tidak ada file dipilih'
-                      : _bukti!.path.split(RegExp(r'[\\/]')).last,
+                      : _bukti!.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: W.t(12, color: _bukti == null ? W.muted : W.ink)),

@@ -6,9 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/laporan_model.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
-import '../theme/pal.dart' show Pal, Fx;
+import '../theme/pal.dart' show Pal;
 import '../utils/fmt.dart' show jt, dig;
 import '../widgets/common.dart' show HCard, HBarRow, InfoBox, SectionTitle;
+import '../core/aset.dart';
 
 class LaporanScreen extends StatefulWidget {
   const LaporanScreen({super.key});
@@ -471,7 +472,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                 child: p.foto != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: Image.network(p.foto!,
+                        child: Image.network(Aset.url(p.foto!), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const Icon(
                                 Icons.image_outlined,

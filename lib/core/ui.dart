@@ -8,17 +8,26 @@ import '../theme/pal.dart';
 import '../screens/pengaturan_server_screen.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import 'aset.dart';
 
 // ───────────────────────── Helper data JSON ─────────────────────────
 
-void toast(String msg) => Pal.skin == 'pembeli'
-    // Toast web pembeli: pil gelap (--ink), teks putih 12,5px
-    ? Fluttertoast.showToast(
-        msg: msg,
-        backgroundColor: const Color(0xFF3B2330),
-        textColor: Colors.white,
-        fontSize: 12.5)
-    : Fluttertoast.showToast(msg: msg);
+void toast(String msg) {
+  // Toast hanya pemberitahuan: kegagalan menampilkannya (mis. plugin belum siap di
+  // Web) tidak boleh menghentikan alur pembayaran / simpan yang memanggilnya.
+  try {
+    if (Pal.skin == 'pembeli') {
+      // Toast web pembeli: pil gelap (--ink), teks putih 12,5px
+      Fluttertoast.showToast(
+          msg: msg,
+          backgroundColor: const Color(0xFF3B2330),
+          textColor: Colors.white,
+          fontSize: 12.5);
+    } else {
+      Fluttertoast.showToast(msg: msg);
+    }
+  } catch (_) {}
+}
 
 int toInt(dynamic v) {
   if (v is num) return v.toInt();
@@ -444,7 +453,7 @@ class NetImg extends StatelessWidget {
       child: (u == null || u.isEmpty)
           ? holder
           : Image.network(
-              u,
+              Aset.url(u), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
               width: width,
               height: height,
               fit: BoxFit.cover,

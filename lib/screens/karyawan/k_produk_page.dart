@@ -7,6 +7,7 @@ import '../../core/api.dart';
 import '../../core/ui.dart';
 import '../../theme/pal.dart';
 import '../../widgets/common.dart';
+import '../../core/aset.dart';
 
 /// Daftar produk (kelola produk, UC-09).
 class KProdukPage extends StatefulWidget {
@@ -30,36 +31,11 @@ class _KProdukPageState extends State<KProdukPage> {
   }
 
   Future<void> _tambah() async {
-    // Kategori berasal dari server (config/toko.php, sama dengan web). Bila daftar belum
-    // sempat termuat (koneksi lambat), ambil dulu agar kategori tidak kosong.
-    if (_kategori.isEmpty) {
-      try {
-        await _fetch(1);
-      } catch (e) {
-        toast('$e');
-        return;
-      }
-      if (_kategori.isEmpty) {
-        toast('Daftar kategori belum diterima dari server.');
-        return;
-      }
-    }
-    if (!mounted) return;
-    final hasil = await Navigator.push<Object>(
+    final ok = await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => ProdukFormPage(kategori: _kategori)),
     );
-    if (!mounted || hasil == null) return;
-    setState(() => _sig++);
-    // Produk baru: web langsung membuka detailnya agar varian (warna, ukuran, harga, stok)
-    // bisa ditambahkan. Produk tanpa varian belum tampil di katalog pembeli.
-    if (hasil is int) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => KProdukDetailPage(produkId: hasil)),
-      );
-      if (mounted) setState(() => _sig++);
-    }
+    if (ok == true && mounted) setState(() => _sig++);
   }
 
   @override
@@ -364,14 +340,6 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
   }
 
   Future<void> _simpan() async {
-    if (_nama.text.trim().isEmpty) {
-      toast('Nama produk wajib diisi.');
-      return;
-    }
-    if ((_kategori ?? '').isEmpty) {
-      toast('Kategori wajib dipilih.');
-      return;
-    }
     setState(() => _busy = true);
     try {
       final id = widget.produk?['id'];
@@ -386,8 +354,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
         filePath: _foto,
       );
       toast(str(r['message'], 'Produk disimpan.'));
-      final idBaru = toInt(mapOf(r['produk'])['id']);
-      if (mounted) Navigator.pop<Object>(context, (!_edit && idBaru > 0) ? idBaru : true);
+      if (mounted) Navigator.pop(context, true);
       return;
     } catch (e) {
       toast('$e');
@@ -413,7 +380,7 @@ class _ProdukFormPageState extends State<ProdukFormPage> {
                 child: _foto != null
                     ? Image.file(File(_foto!), fit: BoxFit.cover)
                     : (fotoLama.isNotEmpty
-                        ? Image.network(fotoLama, fit: BoxFit.cover,
+                        ? Image.network(Aset.url(fotoLama), webHtmlElementStrategy: WebHtmlElementStrategy.fallback, fit: BoxFit.cover,
                             errorBuilder: (c, e, s) => Container(color: p.chip))
                         : Container(
                             color: p.chip,
@@ -467,7 +434,6 @@ class _VarianFormPageState extends State<VarianFormPage> {
   late final TextEditingController _harga;
   late final TextEditingController _stok;
   final _ket = TextEditingController();
-  final _tgl = TextEditingController();
   bool _busy = false;
 
   bool get _edit => widget.varian != null;
@@ -480,7 +446,6 @@ class _VarianFormPageState extends State<VarianFormPage> {
     _ukuran = TextEditingController(text: str(v['ukuran']));
     _harga = TextEditingController(text: _edit ? '${toInt(v['harga'])}' : '');
     _stok = TextEditingController(text: _edit ? '${toInt(v['stok'])}' : '0');
-    _tgl.text = str(v['tanggal_restock']);
   }
 
   @override
@@ -490,22 +455,7 @@ class _VarianFormPageState extends State<VarianFormPage> {
     _harga.dispose();
     _stok.dispose();
     _ket.dispose();
-    _tgl.dispose();
     super.dispose();
-  }
-
-  Future<void> _pilihTanggal() async {
-    final sekarang = DateTime.now();
-    final awal = DateTime.tryParse(_tgl.text) ?? sekarang;
-    final d = await showDatePicker(
-      context: context,
-      initialDate: awal,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(sekarang.year + 5),
-    );
-    if (d == null) return;
-    String dua(int n) => n.toString().padLeft(2, '0');
-    setState(() => _tgl.text = '${d.year}-${dua(d.month)}-${dua(d.day)}');
   }
 
   Future<void> _simpan() async {
@@ -517,8 +467,6 @@ class _VarianFormPageState extends State<VarianFormPage> {
         'harga': int.tryParse(_harga.text.trim()) ?? _harga.text.trim(),
         'stok': int.tryParse(_stok.text.trim()) ?? _stok.text.trim(),
         'keterangan': _ket.text.trim().isEmpty ? null : _ket.text.trim(),
-        // Kosong = server mengisi hari ini bila stok bertambah (sama seperti di web)
-        'tanggal_restock': _tgl.text.trim().isEmpty ? null : _tgl.text.trim(),
       };
       final r = _edit
           ? await Api.put('/karyawan/varian/${widget.varian!['id']}', body: body)
@@ -547,17 +495,6 @@ class _VarianFormPageState extends State<VarianFormPage> {
               keyboard: TextInputType.number,
               prefix: 'Rp '),
           Input(label: 'Stok', controller: _stok, keyboard: TextInputType.number),
-          GestureDetector(
-            onTap: _pilihTanggal,
-            child: AbsorbPointer(
-              child: Input(
-                label: 'Tanggal restock (opsional)',
-                controller: _tgl,
-                hint: 'Ketuk untuk memilih tanggal',
-                suffix: const Icon(Icons.calendar_today_rounded, size: 18),
-              ),
-            ),
-          ),
           Input(
               label: 'Keterangan perubahan stok (opsional)',
               controller: _ket,

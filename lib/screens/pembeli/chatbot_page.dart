@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/api.dart';
 import '../../core/ui.dart';
 import '../../theme/pal.dart';
-import 'produk_card.dart';
+import 'pembeli_frame.dart' show bukaProduk;
 
 class _Msg {
   final bool user;

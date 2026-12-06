@@ -16,6 +16,7 @@ import 'keranjang_page.dart';
 import 'pembeli_filter.dart';
 import 'pembeli_ui.dart';
 import 'produk_detail_page.dart';
+import '../../core/aset.dart';
 
 /// Pembungkus SEMUA halaman pembeli, setara `layouts/pembeli.blade.php`:
 /// bar atas pink (kembali, logo, cari, filter, keranjang, akun/keluar), panel filter,
@@ -362,7 +363,7 @@ class _TopBarState extends State<_TopBar> {
               child: ClipOval(
                 child: url.isEmpty
                     ? logo
-                    : Image.network(url,
+                    : Image.network(Aset.url(url), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                         fit: BoxFit.cover,
                         errorBuilder: (c, e, s) => logo,
                         loadingBuilder: (c, child, p) => p == null ? child : logo),

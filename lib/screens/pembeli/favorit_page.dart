@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/koleksi_lokal.dart';
 import '../../core/ui.dart';
 import '../../theme/pal.dart';
+import 'pembeli_frame.dart' show bukaProduk;
 import 'produk_card.dart';
 
 /// Produk favorit, disimpan di perangkat (tanpa perlu login).
@@ -38,7 +39,10 @@ class FavoritPage extends StatelessWidget {
                   crossAxisSpacing: 12,
                 ),
                 itemCount: daftar.length,
-                itemBuilder: (_, i) => ProdukCard(daftar[i]),
+                itemBuilder: (_, i) => WProdukCard(
+                  p: daftar[i],
+                  onTap: () => bukaProduk(context, toInt(daftar[i]['id'])),
+                ),
               ),
             ),
           ]);

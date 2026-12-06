@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/ui.dart';
 import '../../utils/fmt.dart';
 import '../../widgets/ikon.dart';
+import '../../core/aset.dart';
 
 /// Token desain web pembeli (`public/css/pembeli.css` → `:root`).
 class W {
@@ -659,7 +660,7 @@ class WImg extends StatelessWidget {
     final u = url;
     if (u == null || u.isEmpty) return _kosong();
     return Image.network(
-      u,
+      Aset.url(u), webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
       fit: fit,
       width: double.infinity,
       height: double.infinity,

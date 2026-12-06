@@ -70,5 +70,20 @@
 	<string>Dipakai untuk memilih foto produk atau bukti pembayaran.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Dipakai untuk mengambil foto produk atau bukti pembayaran.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Server pengembangan biasanya http://IP-LAN:8000 (bukan HTTPS). Untuk rilis dengan
+		     domain HTTPS, hapus blok ini atau ganti dengan pengecualian per-domain. -->
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>gojek</string>
+		<string>shopeeid</string>
+		<string>dana</string>
+		<string>ovo</string>
+		<string>linkaja</string>
+	</array>
 </dict>
 </plist>

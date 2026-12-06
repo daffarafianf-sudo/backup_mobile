@@ -5,7 +5,7 @@ import '../../core/ui.dart';
 import '../../theme/pal.dart';
 import '../../widgets/common.dart';
 import '../login_screen.dart';
-import 'produk_card.dart';
+import 'pembeli_frame.dart' show bukaProduk;
 
 /// Keranjang untuk pengunjung yang belum masuk (tersimpan di perangkat).
 class KeranjangLokalPage extends StatelessWidget {
