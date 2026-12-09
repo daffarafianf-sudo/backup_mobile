@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
 import '../../core/badge_keranjang.dart';
+import '../../core/metode_bayar.dart';
 import '../../core/ui.dart';
 import 'pembeli_frame.dart';
 import 'pembeli_ui.dart';
@@ -28,7 +29,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
   int _subtotal = 0;
   int _potongan = 0;
   bool _masalahStok = false;
-  bool _midtransSiap = false;
+  List<MetodeBayar> _opsi = metodePembeli(const []);
   String _metode = 'transfer';
 
   bool get _langsung => widget.varianId != null;
@@ -65,9 +66,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
       _potongan = toInt(ringkas['potongan']);
       final p = ringkas['promo'];
       _promo = p is Map ? Map<String, dynamic>.from(p) : null;
-      _midtransSiap =
-          listOf(r['metode_pembayaran']).any((m) => str(m['kode']) == 'midtrans');
-      _metode = _midtransSiap ? 'midtrans' : 'transfer';
+      // Sama dengan web: Midtrans (bila siap), Transfer Bank, QRIS Toko
+      _opsi = metodePembeli(listOf(r['metode_pembayaran']));
+      _metode = _opsi.first.kode;
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -172,27 +173,18 @@ class _CheckoutPageState extends State<CheckoutPage> {
       WKotak(
         title: 'Metode Pembayaran',
         child: Column(children: [
-          if (_midtransSiap)
+          for (final m in _opsi)
             WRadio(
-              on: _metode == 'midtrans',
-              onTap: () => setState(() => _metode = 'midtrans'),
+              on: _metode == m.kode,
+              onTap: () => setState(() => _metode = m.kode),
               label: Text.rich(TextSpan(children: [
-                TextSpan(text: 'Bayar Online ', style: W.t(13)),
-                TextSpan(
-                    text: '(QRIS, Virtual Account, E-Wallet, Kartu)',
-                    style: W.t(13 * 0.8, color: W.muted)),
+                TextSpan(text: m.label, style: W.t(13)),
+                if (m.ket.isNotEmpty)
+                  TextSpan(
+                      text: ' ${m.ket}',
+                      style: W.t(13 * 0.8, color: W.muted)),
               ])),
             ),
-          WRadio(
-            on: _metode == 'transfer',
-            onTap: () => setState(() => _metode = 'transfer'),
-            label: Text('Transfer Bank (upload bukti)', style: W.t(13)),
-          ),
-          WRadio(
-            on: _metode == 'qris',
-            onTap: () => setState(() => _metode = 'qris'),
-            label: Text('QRIS Toko (upload bukti)', style: W.t(13)),
-          ),
         ]),
       ),
       const SizedBox(height: 16),

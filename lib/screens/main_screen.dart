@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../core/nav.dart';
 import '../theme/app_theme.dart';
 
+import 'customer_screen.dart';
 import 'dashboard_screen.dart';
 import 'keuangan_screen.dart';
 import 'laporan_screen.dart';
@@ -45,6 +46,13 @@ class _MainScreenState extends State<MainScreen> {
           body: const PromoScreen(),
         ),
       ),
+    );
+  }
+
+  void _openCustomer() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const CustomerScreen()),
     );
   }
 
@@ -109,6 +117,12 @@ class _MainScreenState extends State<MainScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Customer',
+            icon: const Icon(Icons.groups_rounded,
+                color: AppColors.textSecondary, size: 23),
+            onPressed: _openCustomer,
+          ),
           IconButton(
             tooltip: 'Promo',
             icon: const Icon(Icons.local_offer_outlined,

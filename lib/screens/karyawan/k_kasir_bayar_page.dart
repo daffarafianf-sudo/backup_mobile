@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../../core/metode_bayar.dart';
 import '../../core/ui.dart';
 import '../../theme/pal.dart';
 import '../../widgets/common.dart';
@@ -20,6 +21,7 @@ class KKasirBayarPage extends StatefulWidget {
 class _KKasirBayarPageState extends State<KKasirBayarPage> {
   late final Map<int, Map<String, dynamic>> _items;
   final _nama = TextEditingController();
+  late final List<Map<String, dynamic>> _metode;
   String _kode = '';
   Map<String, dynamic> _ringkasan = {};
   bool _hitung = true;
@@ -30,7 +32,9 @@ class _KKasirBayarPageState extends State<KKasirBayarPage> {
   void initState() {
     super.initState();
     _items = widget.items;
-    _kode = widget.metode.isEmpty ? '' : str(widget.metode.first['kode']);
+    // Sama dengan halaman transaksi toko di web; CASH jadi pilihan awal
+    _metode = metodeKasir(widget.metode);
+    _kode = 'tunai';
     _muatRingkasan();
   }
 
@@ -156,7 +160,7 @@ class _KKasirBayarPageState extends State<KKasirBayarPage> {
               Text('Metode pembayaran', style: Fx.disp(18, color: p.ink)),
               const SizedBox(height: 10),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final m in widget.metode)
+                for (final m in _metode)
                   ChipSel(str(m['label']),
                       selected: _kode == str(m['kode']),
                       onTap: () => setState(() => _kode = str(m['kode']))),

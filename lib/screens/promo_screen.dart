@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/promo.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/foto_web.dart';
 
 class PromoScreen extends StatefulWidget {
   const PromoScreen({super.key});
@@ -303,6 +304,17 @@ class _PromoCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Foto promo dari web (hanya bila ada)
+          if ((promo.foto ?? '').trim().isNotEmpty)
+            GestureDetector(
+              onTap: () => FotoWeb.perbesar(context, promo.foto),
+              child: FotoWeb(
+                promo.foto,
+                width: double.infinity,
+                height: 150,
+                sudut: const BorderRadius.vertical(top: Radius.circular(19)),
+              ),
+            ),
           // Header gradien
           Container(
             padding: const EdgeInsets.all(20),

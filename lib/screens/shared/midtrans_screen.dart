@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
@@ -80,49 +79,43 @@ class _MidtransScreenState extends State<MidtransScreen> {
         return;
       }
 
-      final html = _html(snapUrl, str(cfg['client_key']), token);
-      final origin = Uri.parse(snapUrl).origin;
+      // Pembeli diarahkan ke halaman pembayaran resmi Midtrans (Snap redirect).
+      // Hanya Snap token dari server yang dipakai; Server Key tidak pernah ada di aplikasi.
+      final urlBayar = '${Uri.parse(snapUrl).origin}/snap/v4/redirection/$token';
 
       final c = WebViewController()
         ..setJavaScriptMode(JavaScriptMode.unrestricted)
         ..setNavigationDelegate(NavigationDelegate(
           onNavigationRequest: _tangani,
           onWebResourceError: (WebResourceError e) {
-            // Hanya kegagalan halaman utama yang fatal; iframe Snap mengurus dirinya sendiri.
+            // Hanya kegagalan halaman utama yang fatal.
             if (e.isForMainFrame == true) _selesai('muatgagal');
           },
         ))
-        ..addJavaScriptChannel('Hayki',
-            onMessageReceived: (JavaScriptMessage m) => _selesai(m.message))
-        ..loadHtmlString(html, baseUrl: origin);
+        ..loadRequest(Uri.parse(urlBayar));
 
       if (!mounted) return;
       setState(() => _web = c);
+      _mulaiPantau();
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = '$e');
     }
   }
 
-  String _html(String snapUrl, String clientKey, String token) {
-    final t = jsonEncode(token);
-    return '''<!doctype html><html><head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="$snapUrl" data-client-key="$clientKey" onerror="Hayki.postMessage('muatgagal')"></script>
-</head><body style="font-family:sans-serif;text-align:center;padding:32px;color:#7A6670">
-Memuat halaman pembayaran…
-<script>
-function kirim(s){ Hayki.postMessage(s); }
-window.addEventListener('load', function () {
-  if (typeof snap === 'undefined') { kirim('muatgagal'); return; }
-  snap.pay($t, {
-    onSuccess: function(){ kirim('sukses'); },
-    onPending: function(){ kirim('pending'); },
-    onError:   function(){ kirim('gagal'); },
-    onClose:   function(){ kirim('tutup'); }
-  });
-});
-</script></body></html>''';
+  /// Sama dengan web: cek status ke server tiap 8 detik (berhenti setelah 15 menit),
+  /// supaya layar menutup sendiri begitu pembayaran diterima, termasuk saat
+  /// pembeli membayar lewat aplikasi e-wallet lalu kembali.
+  void _mulaiPantau() {
+    final mulai = DateTime.now();
+    _pantauan?.cancel();
+    _pantauan = Timer.periodic(const Duration(seconds: 8), (t) {
+      if (DateTime.now().difference(mulai) > const Duration(minutes: 15)) {
+        t.cancel();
+        return;
+      }
+      _periksa();
+    });
   }
 
   // ───────────── Mode browser (Web / desktop) ─────────────
@@ -232,12 +225,50 @@ window.addEventListener('load', function () {
   NavigationDecision _tangani(NavigationRequest req) {
     final uri = Uri.tryParse(req.url);
     if (uri == null) return NavigationDecision.navigate;
+
+    // Setelah membayar, Midtrans mengarahkan balik ke alamat web toko dengan
+    // ?order_id=…&transaction_status=…. Alamat itu tidak perlu dibuka di HP:
+    // cukup dibaca hasilnya lalu status dicocokkan ke server.
+    if (_halamanSelesai(uri)) {
+      _selesaiDariUrl(uri);
+      return NavigationDecision.prevent;
+    }
     const aman = {'http', 'https', 'about', 'data', 'blob', 'javascript', 'file'};
     if (uri.scheme.isEmpty || aman.contains(uri.scheme)) {
       return NavigationDecision.navigate;
     }
     _bukaAplikasiLuar(req.url);
     return NavigationDecision.prevent;
+  }
+
+  bool _halamanSelesai(Uri u) {
+    if (u.scheme != 'http' && u.scheme != 'https') return false;
+    if (u.host.endsWith('midtrans.com')) return false;
+    final q = u.queryParameters;
+    return q.containsKey('transaction_status') ||
+        (q.containsKey('order_id') && q.containsKey('status_code')) ||
+        u.path.startsWith('/pembeli/pesanan/') ||
+        u.path.startsWith('/karyawan/pesanan/');
+  }
+
+  void _selesaiDariUrl(Uri u) {
+    switch (u.queryParameters['transaction_status']) {
+      case 'settlement':
+      case 'capture':
+        _selesai('sukses');
+        break;
+      case 'pending':
+        _selesai('pending');
+        break;
+      case 'deny':
+      case 'cancel':
+      case 'expire':
+      case 'failure':
+        _selesai('gagal');
+        break;
+      default:
+        _selesai('tutup');
+    }
   }
 
   Future<void> _bukaAplikasiLuar(String url) async {

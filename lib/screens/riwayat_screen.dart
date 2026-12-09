@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/riwayat_model.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/foto_web.dart';
 
 class RiwayatScreen extends StatefulWidget {
   const RiwayatScreen({super.key});
@@ -777,6 +778,30 @@ class _RiwayatDetailScreenState extends State<RiwayatDetailScreen> {
                                   ),
                                 ],
                               ),
+                              if ((_detail!.pembayaran!.buktiPembayaran ?? '')
+                                  .trim()
+                                  .isNotEmpty) ...[
+                                const SizedBox(height: 14),
+                                Text(
+                                  'Bukti pembayaran',
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                GestureDetector(
+                                  onTap: () => FotoWeb.perbesar(context,
+                                      _detail!.pembayaran!.buktiPembayaran),
+                                  child: FotoWeb(
+                                    _detail!.pembayaran!.buktiPembayaran,
+                                    width: double.infinity,
+                                    height: 200,
+                                    radius: 12,
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -876,17 +901,12 @@ class _ProductRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Container(
+          FotoWeb(
+            item.foto,
             width: 42,
             height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.border), boxShadow: AppShadows.soft,
-            ),
-            child: const Center(
-              child: Text('🧥', style: TextStyle(fontSize: 20)),
-            ),
+            radius: 10,
+            placeholder: const Text('🧥', style: TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 12),
           Expanded(

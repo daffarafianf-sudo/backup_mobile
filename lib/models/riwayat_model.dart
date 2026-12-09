@@ -181,7 +181,8 @@ class RiwayatPembayaran {
       statusLabel: json['status_label'] ?? '',
       jumlahBayar: (json['jumlah_bayar'] ?? 0).toDouble(),
       tanggalBayar: json['tanggal_bayar'],
-      buktiPembayaran: json['bukti_pembayaran'],
+      buktiPembayaran:
+          (json['bukti_url'] ?? json['bukti_pembayaran'])?.toString(),
     );
   }
 }

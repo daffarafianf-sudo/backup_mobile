@@ -8,6 +8,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import '../models/stok_model.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/foto_web.dart';
 
 class StokScreen extends StatefulWidget {
   const StokScreen({super.key});
@@ -546,20 +547,27 @@ class _StokScreenState extends State<StokScreen> {
         child: ExpansionTile(
           tilePadding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
           childrenPadding: EdgeInsets.zero,
-          leading: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: statusColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              produk.statusStok == 'habis'
-                  ? Icons.remove_shopping_cart_rounded
-                  : produk.statusStok == 'hampir_habis'
-                      ? Icons.warning_rounded
-                      : Icons.checkroom_rounded,
-              size: 18,
-              color: statusColor,
+          leading: FotoWeb(
+            produk.foto,
+            width: 46,
+            height: 46,
+            radius: 12,
+            // Tanpa foto / gagal dimuat: ikon status stok seperti sebelumnya
+            placeholder: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: statusColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                produk.statusStok == 'habis'
+                    ? Icons.remove_shopping_cart_rounded
+                    : produk.statusStok == 'hampir_habis'
+                        ? Icons.warning_rounded
+                        : Icons.checkroom_rounded,
+                size: 18,
+                color: statusColor,
+              ),
             ),
           ),
           title: Text(
